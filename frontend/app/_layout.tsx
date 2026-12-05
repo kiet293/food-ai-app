@@ -3,7 +3,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useEffect, useState, createContext, useContext } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -80,15 +80,46 @@ export default function RootLayout() {
         signOut: () => setIsAuthenticated(false),
       }}>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="login" options={{ headerShown: false }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal', headerShown: false }} />
-            <Stack.Screen name="search" options={{ headerShown: false }} />
-          </Stack>
-          <StatusBar style="auto" />
+          <View style={styles.webWrapper}>
+            <View style={styles.webContainer}>
+              <Stack>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="login" options={{ headerShown: false }} />
+                <Stack.Screen name="modal" options={{ presentation: 'modal', headerShown: false }} />
+                <Stack.Screen name="search" options={{ headerShown: false }} />
+              </Stack>
+              <StatusBar style="auto" />
+            </View>
+          </View>
         </ThemeProvider>
       </AuthContext.Provider>
     </SafeAreaProvider>
   );
 }
+
+const IS_WEB = Platform.OS === 'web';
+
+const styles = StyleSheet.create({
+  webWrapper: {
+    flex: 1,
+    // Nền gradient xanh lá nhạt cho web — hài hòa với màu chủ đạo của app
+    backgroundColor: IS_WEB ? '#e8f5e9' : '#fff',
+    alignItems: IS_WEB ? 'center' : 'stretch',
+    justifyContent: IS_WEB ? 'center' : 'flex-start',
+  },
+  webContainer: {
+    flex: 1,
+    // Trên web: giới hạn chiều rộng tối đa 430px (chuẩn iPhone 15 Pro Max)
+    // và thêm bo góc + đổ bóng tạo hiệu ứng khung điện thoại thực
+    width: IS_WEB ? 430 : '100%',
+    maxWidth: IS_WEB ? 430 : undefined,
+    maxHeight: IS_WEB ? '95vh' : undefined,
+    borderRadius: IS_WEB ? 40 : 0,
+    overflow: IS_WEB ? 'hidden' : 'visible',
+    backgroundColor: '#fff',
+    shadowColor: '#1a2e1a',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: IS_WEB ? 0.18 : 0,
+    shadowRadius: IS_WEB ? 40 : 0,
+  },
+});
